@@ -1,0 +1,101 @@
+[build-system]
+requires = [
+  "scikit-build-core>=0.10",
+  "pybind11>=2.12"
+]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "varsculpt"
+version = "0.1.0"
+description = "Fast, shared C++ binning and distribution diagnostics for Python and R"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  { name = "Maria Calderon" }
+]
+keywords = ["binning", "discretization", "mdlp", "psi", "feature-engineering"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+  "numpy>=1.22",
+  "pandas>=1.5"
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+dev = [
+  "build>=1.2",
+  "cibuildwheel>=2.23",
+  "pytest>=7",
+  "twine>=5"
+]
+
+[project.urls]
+Homepage = "https://github.com/glassbox-ml/varsculpt"
+Repository = "https://github.com/glassbox-ml/varsculpt"
+Issues = "https://github.com/glassbox-ml/varsculpt/issues"
+
+[tool.scikit-build]
+cmake.source-dir = "."
+wheel.packages = ["python-package/varsculpt"]
+wheel.exclude = ["varsculpt/cpp/**", "**/__pycache__", "**/*.pyc"]
+sdist.include = [
+  "/CMakeLists.txt",
+  "/LICENSE",
+  "/NOTICE",
+  "/README.md",
+  "/include/*.hpp",
+  "/include/varsculpt/*.hpp",
+  "/src/CMakeLists.txt",
+  "/src/*.cpp",
+  "/python-package/CMakeLists.txt",
+  "/python-package/varsculpt/*.py",
+  "/python-package/varsculpt/cpp/*.cc",
+  "/python-package/varsculpt/cpp/*.cpp",
+  "/python-package/tests/*.py"
+]
+sdist.exclude = [
+  "/.github/**",
+  "/.gitignore",
+  "/.pytest_cache/**",
+  "/varsculpt_env/**",
+  "/benchmarks/**",
+  "/build/**",
+  "/dist/**",
+  "/docs/**",
+  "/examples/**",
+  "/python-package/.pytest_cache/**",
+  "/python-package/**/__pycache__/**",
+  "/r-package/**",
+  "/varsculpt.Rcheck/**",
+  "/src/*.o",
+  "/tests/**",
+  "/tools/**"
+]
+
+[tool.cibuildwheel]
+build = ["cp38-*", "cp39-*", "cp310-*", "cp311-*", "cp312-*", "cp313-*"]
+skip = ["*-manylinux_i686", "*-musllinux_*", "*-win32"]
+test-command = "python -c \"import varsculpt; assert varsculpt.suma(2, 3) == 5\""
+test-requires = ["numpy>=1.22", "pandas>=1.5"]
+
+[tool.scikit-build.cmake.define]
+BUILD_TESTING = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["python-package/tests"]

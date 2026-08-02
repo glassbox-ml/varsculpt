@@ -1,0 +1,32 @@
+# package root
+PKGROOT=../../
+
+CXX_STD = CXX17
+
+# Incluir los headers 
+
+PKG_CPPFLAGS = \
+    -I$(PKGROOT)/include \
+    -I$(PKGROOT) 
+
+# Enlazar contra la librería C++ compilada por CMake
+# PKG_LIBS = -L../../build/src -lagbmcore
+
+# Solo compilamos el wrapper R y los núcleos básicos
+OBJECTS= \
+    c_api.o \
+    c_api_binning.o \
+    c_api_analytics.o \
+    c_api_preprocess.o \
+    c_api_mdlp_raw.o \
+    $(PKGROOT)/src/analytics.o \
+    $(PKGROOT)/src/binning.o \
+    $(PKGROOT)/src/compute_boundaries.o \
+    $(PKGROOT)/src/make_segment.o \
+    $(PKGROOT)/src/evaluate_segment.o \
+    $(PKGROOT)/src/compute_splits.o \
+    $(PKGROOT)/src/mdlp.o \
+    $(PKGROOT)/src/mdlp_full.o \
+    $(PKGROOT)/src/mdlp_fit.o \
+    $(PKGROOT)/src/preprocess.o
+    

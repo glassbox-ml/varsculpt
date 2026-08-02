@@ -1,0 +1,10 @@
+^\\.Rcheck$
+^\\.\\.Rcheck$
+^build$
+^dist$
+^varsculpt_.*\\.tar\\.gz$
+^\\.git$
+^\\.github$
+^src/.*\\.o$
+^src/.*\\.so$
+^src/.*\\.rds$

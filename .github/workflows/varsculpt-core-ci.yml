@@ -1,0 +1,21 @@
+name: VarSculpt Core C++ CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-core:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure core build
+        run: cmake -S . -B core-build -DBUILD_PYTHON=OFF -DBUILD_TESTING=ON
+
+      - name: Compile core
+        run: cmake --build core-build --parallel
+
+      - name: Run core tests
+        run: ctest --test-dir core-build --output-on-failure

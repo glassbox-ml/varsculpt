@@ -1,0 +1,105 @@
+name: VarSculpt Benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Benchmark suite
+        required: true
+        default: all
+        type: choice
+        options: [all, python-r, preprocess, mdlp-full, native-pipeline]
+      profile:
+        description: Workload profile
+        required: true
+        default: smoke
+        type: choice
+        options: [smoke, standard, large]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - name: Install build and runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build cmake pybind11 scikit-build-core numpy pandas
+          Rscript -e 'options(repos=c(CRAN="https://cloud.r-project.org")); install.packages("testthat")'
+      - name: Build and install Python and R packages
+        run: |
+          CMAKE_GENERATOR="Unix Makefiles" python -m build --wheel --no-isolation
+          python -m pip install --force-reinstall dist/varsculpt-*.whl
+          bash tools/make_cran_tar_v3.sh
+          R CMD INSTALL dist/varsculpt_*.tar.gz
+      - name: Select bounded workload
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          case "$PROFILE" in
+            smoke)
+              echo "BENCH_SIZES=1000,10000" >> "$GITHUB_ENV"
+              echo "PYTHON_SIZES=1000 10000" >> "$GITHUB_ENV"
+              echo "BENCH_REPEATS=2" >> "$GITHUB_ENV"
+              ;;
+            standard)
+              echo "BENCH_SIZES=10000,100000,1000000" >> "$GITHUB_ENV"
+              echo "PYTHON_SIZES=10000 100000 1000000" >> "$GITHUB_ENV"
+              echo "BENCH_REPEATS=5" >> "$GITHUB_ENV"
+              ;;
+            large)
+              echo "BENCH_SIZES=1000000,5000000,10000000" >> "$GITHUB_ENV"
+              echo "PYTHON_SIZES=1000000 5000000 10000000" >> "$GITHUB_ENV"
+              echo "BENCH_REPEATS=2" >> "$GITHUB_ENV"
+              ;;
+          esac
+      - name: Run selected benchmarks
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          mkdir -p benchmark-results
+          if [[ "$SUITE" == "all" || "$SUITE" == "python-r" ]]; then
+            python benchmarks/python/mdlp_full_python_vs_r.py \
+              --sizes $PYTHON_SIZES --repeats "$BENCH_REPEATS" \
+              --csv benchmark-results/mdlp_full_python_vs_r.csv \
+              | tee benchmark-results/mdlp_full_python_vs_r.md
+          fi
+          if [[ "$SUITE" == "all" || "$SUITE" == "preprocess" ]]; then
+            VARSCULPT_BENCH_SIZES="$BENCH_SIZES" \
+            VARSCULPT_BENCH_REPEATS="$BENCH_REPEATS" \
+            VARSCULPT_BENCH_LARGE_REPEATS="$BENCH_REPEATS" \
+            VARSCULPT_BENCH_CSV=benchmark-results/preprocess_radix_vs_cpp.csv \
+              Rscript benchmarks/r/preprocess_radix_vs_cpp.R \
+              | tee benchmark-results/preprocess_radix_vs_cpp.md
+          fi
+          if [[ "$SUITE" == "all" || "$SUITE" == "mdlp-full" ]]; then
+            VARSCULPT_MDLP_BENCH_SIZES="$BENCH_SIZES" \
+            VARSCULPT_MDLP_BENCH_REPEATS="$BENCH_REPEATS" \
+            VARSCULPT_MDLP_BENCH_LARGE_REPEATS="$BENCH_REPEATS" \
+            VARSCULPT_MDLP_BENCH_OUTPUT_DIR=benchmark-results \
+              Rscript benchmarks/r/mdlp_full_radix_vs_cpp.R
+          fi
+          if [[ "$SUITE" == "all" || "$SUITE" == "native-pipeline" ]]; then
+            VARSCULPT_NATIVE_BENCH_SIZES="$BENCH_SIZES" \
+            VARSCULPT_NATIVE_BENCH_REPEATS="$BENCH_REPEATS" \
+            VARSCULPT_NATIVE_BENCH_OUTPUT_DIR=benchmark-results \
+              Rscript benchmarks/r/mdlp_native_pipeline.R
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmarks-${{ inputs.suite }}-${{ inputs.profile }}
+          path: benchmark-results/
+          if-no-files-found: error

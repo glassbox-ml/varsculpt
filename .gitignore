@@ -1,0 +1,95 @@
+########################################
+# PYTHON
+########################################
+
+# bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+varsculpt_env/
+varsculpt_core_env/
+# Legacy local environments are ignored while existing worktrees migrate.
+asvc_env/
+Asvccore_env/
+venv/
+.venv/
+
+# build artifacts
+dist/
+wheelhouse/
+_skbuild/
+benchmark-results/
+python-package/build/
+python-package/dist/
+python-package/*.egg-info/
+
+# compiled extensions
+*.so
+*.pyd
+
+########################################
+# R
+########################################
+
+# R build output
+r-package/*.tar.gz
+r-package/*.o
+r-package/src/*.o
+r-package/.Rcheck/
+r-package/..Rcheck/
+r-package/.Rhistory
+r-package/.RData
+r-package/Rlibs/
+.Rcheck/
+dist/*.tar.gz
+dist/
+
+# Local R sessions and plots
+.RData
+.Rhistory
+Rplots.pdf
+
+
+########################################
+# C++ / CMake
+########################################
+
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# object files
+*.o
+
+########################################
+# GENERAL DEVELOPMENT FILES
+########################################
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+########################################
+# MISC
+########################################
+
+*.log
+
+#########################################
+# R viejos
+R_viejo/
+*.Rcheck/
+
+########################################
+# Paquete R viejo
+tools/VarSculpt_3.0.8.tar.gz
+# Historical reference archive; it is not part of the VarSculpt distribution.
+tools/Asvc_3.0.8.tar.gz

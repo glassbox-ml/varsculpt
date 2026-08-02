@@ -1,0 +1,21 @@
+Package: varsculpt
+Type: Package
+Title: Fast Binning and Distribution Diagnostics
+Version: 0.1.0
+Authors@R: person(given = "María",
+    family = "Calderón Turullols",
+    role = c("aut", "cre"),
+    email = "mcalderon.turu@hotmail.es")
+Description: Fast binning, supervised discretization and distribution
+    diagnostics backed by a shared C++ core.
+License: Apache License (== 2.0)
+Copyright: 2025-2026 María Calderón Turullols
+Encoding: UTF-8
+Imports:
+    graphics,
+    stats,
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.3
