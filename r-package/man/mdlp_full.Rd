@@ -26,7 +26,8 @@ binarizados y ordenados.}
 \item{params}{Lista opcional con parámetros del algoritmo. Puede contener
 cualquier subconjunto de: \code{minobs} (defecto 10), \code{monotonicity}
 ("None","Local","Global","LocalAndGlobal" o 0..3), \code{mono_dir} (-1,0,1),
-\code{alpha_pos} (defecto 1), \code{beta_struct} (defecto 1).}
+\code{alpha_pos} (defecto 1), \code{beta_struct} (defecto 1) y
+\code{force_first_split} (defecto \code{FALSE}).}
 
 \item{value}{Umbral opcional para binarizar \code{y} si no es 0/1 (solo si \code{sorted=FALSE}).}
 

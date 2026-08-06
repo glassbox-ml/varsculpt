@@ -110,7 +110,8 @@ void InitCapiMdlp(pybind11::module_& m) {
             int monotonicity,
             int mono_dir,
             double alpha_pos,
-            double beta_struct
+            double beta_struct,
+            bool force_first_split
         ) {
             auto xbuf = x.request();
             auto ybuf = y.request();
@@ -129,6 +130,7 @@ void InitCapiMdlp(pybind11::module_& m) {
             params.monotona_direction = mono_dir;
             params.cost.alpha_pos = alpha_pos;
             params.cost.beta_struct = beta_struct;
+            params.force_first_split = force_first_split;
 
             varsculpt::MdlpFullResult res = varsculpt::mdlp_full(view, params);
 
@@ -196,6 +198,7 @@ void InitCapiMdlp(pybind11::module_& m) {
         py::arg("mono_dir"),
         py::arg("alpha_pos"),
         py::arg("beta_struct"),
+        py::arg("force_first_split"),
         "Algoritmo MDLP completo + resumen de segmentos finales"
     );
 
@@ -208,7 +211,8 @@ void InitCapiMdlp(pybind11::module_& m) {
             int monotonicity,
             int mono_dir,
             double alpha_pos,
-            double beta_struct
+            double beta_struct,
+            bool force_first_split
         ) {
             auto xbuf = x.request();
             auto ybuf = y.request();
@@ -227,6 +231,7 @@ void InitCapiMdlp(pybind11::module_& m) {
             params.monotona_direction = mono_dir;
             params.cost.alpha_pos = alpha_pos;
             params.cost.beta_struct = beta_struct;
+            params.force_first_split = force_first_split;
 
             std::vector<varsculpt::BestSplit> evals = varsculpt::mdlp(view, params);
             const std::size_t m = evals.size();
@@ -266,6 +271,7 @@ void InitCapiMdlp(pybind11::module_& m) {
         py::arg("mono_dir"),
         py::arg("alpha_pos"),
         py::arg("beta_struct"),
+        py::arg("force_first_split"),
         "Algoritmo MDLP completo (datos ya limpios/ordenados)"
     );
 
@@ -275,7 +281,8 @@ void InitCapiMdlp(pybind11::module_& m) {
             py::array_t<double, py::array::c_style | py::array::forcecast> x,
             py::array_t<double, py::array::c_style | py::array::forcecast> y,
             std::int64_t minobs, int monotonicity, int mono_dir,
-            double alpha_pos, double beta_struct, py::object value,
+            double alpha_pos, double beta_struct, bool force_first_split,
+            py::object value,
             double percentile
         ) {
             const auto xbuf = x.request();
@@ -289,6 +296,7 @@ void InitCapiMdlp(pybind11::module_& m) {
             params.monotona_direction = mono_dir;
             params.cost.alpha_pos = alpha_pos;
             params.cost.beta_struct = beta_struct;
+            params.force_first_split = force_first_split;
             const auto threshold = value.is_none()
                 ? std::optional<double>{}
                 : std::optional<double>{value.cast<double>()};
@@ -322,7 +330,8 @@ void InitCapiMdlp(pybind11::module_& m) {
         },
         py::arg("x"), py::arg("y"), py::arg("minobs"),
         py::arg("monotonicity"), py::arg("mono_dir"), py::arg("alpha_pos"),
-        py::arg("beta_struct"), py::arg("value") = py::none(),
+        py::arg("beta_struct"), py::arg("force_first_split"),
+        py::arg("value") = py::none(),
         py::arg("percentile") = 50.0,
         "Prepara y ejecuta MDLP en una única llamada nativa"
     );
@@ -333,7 +342,8 @@ void InitCapiMdlp(pybind11::module_& m) {
             py::array_t<double, py::array::c_style | py::array::forcecast> x,
             py::array_t<double, py::array::c_style | py::array::forcecast> y,
             std::int64_t minobs, int monotonicity, int mono_dir,
-            double alpha_pos, double beta_struct, py::object value,
+            double alpha_pos, double beta_struct, bool force_first_split,
+            py::object value,
             double percentile, const std::string& representative
         ) {
             const auto xbuf = x.request();
@@ -348,6 +358,7 @@ void InitCapiMdlp(pybind11::module_& m) {
             params.monotona_direction = mono_dir;
             params.cost.alpha_pos = alpha_pos;
             params.cost.beta_struct = beta_struct;
+            params.force_first_split = force_first_split;
             const auto threshold = value.is_none()
                 ? std::optional<double>{}
                 : std::optional<double>{value.cast<double>()};
@@ -415,7 +426,8 @@ void InitCapiMdlp(pybind11::module_& m) {
         },
         py::arg("x"), py::arg("y"), py::arg("minobs"),
         py::arg("monotonicity"), py::arg("mono_dir"), py::arg("alpha_pos"),
-        py::arg("beta_struct"), py::arg("value") = py::none(),
+        py::arg("beta_struct"), py::arg("force_first_split"),
+        py::arg("value") = py::none(),
         py::arg("percentile") = 50.0, py::arg("representative") = "median",
         "Prepara, ejecuta MDLP y resume missing en una única llamada nativa"
     );

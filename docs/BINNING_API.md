@@ -30,7 +30,11 @@ Use `help(varsculpt.binning)`, `help(varsculpt.BinningResult.transform)` or
 ## Methods
 
 - `mdlp`: supervised MDLP. The validated MDLP implementation is reused without
-  algorithm changes. `y` is required.
+  changes to its default behavior. `y` is required. Set
+  `params["force_first_split"]=True` in Python or
+  `params$force_first_split=TRUE` in R to retain the valid root candidate as
+  the only cut when none passes the MDLP stopping criterion. The option does
+  not override `minobs` or monotonicity and is recorded in result metadata.
 - `equal_width`: equal-width bins. `params["range"]`/`params$range` selects
   `full` (finite minimum/maximum), `quantile` (configurable limits, P5/P95 by
   default), or `iqr` (`Q1 - k*IQR`, `Q3 + k*IQR`; `k=1.5` by default). Values

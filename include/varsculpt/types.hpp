@@ -29,6 +29,7 @@ struct Segment {
 
 struct BestSplit {
     bool        found = false;
+    bool        has_candidate = false;
     double      pto   = 0.0;
     double      gain  = 0.0;
 
@@ -56,6 +57,7 @@ struct VarSculptParams {
     std::int64_t      minobs       = 0;
     int               monotona_direction = 0; // -1, 0, +1
     MonotonicityMode  monotonicity = MonotonicityMode::None;
+    bool              force_first_split = false;
 };
 
 struct SummaryInterval {

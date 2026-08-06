@@ -31,6 +31,46 @@ def test_mdlp_full_summary_retains_missing_x():
     assert result.full()["summary"] is result.summary()
 
 
+def test_force_first_split_accepts_only_the_rejected_root_candidate():
+    x = np.arange(1.0, 21.0)
+    y = np.tile([0, 1], 10)
+
+    normal = varsculpt.mdlp_full(x, y, params={"minobs": 0})
+    forced = varsculpt.mdlp_full(
+        x, y, params={"minobs": 0, "force_first_split": True}
+    )
+
+    assert normal.splits.size == 0
+    assert normal.metadata["force_first_split"] is False
+    assert forced.splits.tolist() == [1.5]
+    assert forced.strategy["found"].tolist() == [True]
+    assert forced.metadata["force_first_split"] is True
+    assert len(forced.summary()) == 2
+
+
+def test_force_first_split_preserves_accepted_splits_and_requires_a_candidate():
+    no_candidate = varsculpt.mdlp_full(
+        [1.0, 2.0, 3.0, 4.0], [0, 1, 0, 1],
+        params={"minobs": 10, "force_first_split": True},
+    )
+    assert no_candidate.splits.size == 0
+
+    x = np.arange(1.0, 21.0)
+    y = np.repeat([0, 1], 10)
+    accepted = varsculpt.mdlp_full(x, y, params={"minobs": 0})
+    accepted_with_option = varsculpt.mdlp_full(
+        x, y, params={"minobs": 0, "force_first_split": True}
+    )
+    np.testing.assert_array_equal(accepted_with_option.splits, accepted.splits)
+    pd.testing.assert_frame_equal(accepted_with_option.strategy, accepted.strategy)
+
+    with pytest.raises(TypeError, match="force_first_split"):
+        varsculpt.mdlp_full(
+            [1.0, 2.0, 3.0], [0, 1, 0],
+            params={"force_first_split": 1},
+        )
+
+
 def test_raw_native_route_matches_explicit_preparation_exactly():
     x = np.array([3.0, np.nan, -1.0, 0.0, 2.0, 1.0, 4.0, -2.0])
     y = np.array([1, 0, 0, 0, 1, 1, 1, 0], dtype=np.int32)

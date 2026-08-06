@@ -10,7 +10,8 @@
 #' @param params Lista opcional con parámetros del algoritmo. Puede contener
 #'   cualquier subconjunto de: `minobs` (defecto 10), `monotonicity`
 #'   ("None","Local","Global","LocalAndGlobal" o 0..3), `mono_dir` (-1,0,1),
-#'   `alpha_pos` (defecto 1), `beta_struct` (defecto 1).
+#'   `alpha_pos` (defecto 1), `beta_struct` (defecto 1) y
+#'   `force_first_split` (defecto `FALSE`).
 #' @param value Umbral opcional para binarizar `y` si no es 0/1 (solo si `sorted=FALSE`).
 #' @param percentile Percentil para el umbral si `value` es `NULL` (solo si `sorted=FALSE`).
 #' @param preprocess_engine Motor de preparación cuando `sorted=FALSE`:
@@ -53,7 +54,8 @@ mdlp <- function(x, y, sorted = FALSE, params = list(), value = NULL,
         monotonicity = "None",
         mono_dir = 0L,
         alpha_pos = 1,
-        beta_struct = 1
+        beta_struct = 1,
+        force_first_split = FALSE
     )
     params <- modifyList(defaults, params, keep.null = TRUE)
 
@@ -82,13 +84,18 @@ mdlp <- function(x, y, sorted = FALSE, params = list(), value = NULL,
     beta_struct <- as.numeric(params$beta_struct)[1]
     if (is.na(alpha_pos) || is.na(beta_struct))
         stop("alpha_pos y beta_struct deben ser numericos")
+    force_first_split <- params$force_first_split
+    if (!is.logical(force_first_split) || length(force_first_split) != 1L ||
+        is.na(force_first_split))
+        stop("force_first_split debe ser un booleano")
 
     params_c <- list(
         minobs,
         monotonicity,
         mono_dir,
         alpha_pos,
-        beta_struct
+        beta_struct,
+        force_first_split
     )
 
     res <- if (use_raw_native) {

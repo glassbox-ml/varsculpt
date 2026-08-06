@@ -13,8 +13,8 @@
 namespace {
 
 varsculpt::VarSculptParams parse_params(SEXP values) {
-    if (!Rf_isNewList(values) || Rf_xlength(values) < 5) {
-        Rf_error("params debe ser una lista nativa de longitud 5");
+    if (!Rf_isNewList(values) || Rf_xlength(values) < 6) {
+        Rf_error("params debe ser una lista nativa de longitud 6");
     }
     varsculpt::VarSculptParams params;
     params.minobs = static_cast<std::int64_t>(INTEGER(VECTOR_ELT(values, 0))[0]);
@@ -23,6 +23,7 @@ varsculpt::VarSculptParams parse_params(SEXP values) {
     params.monotona_direction = INTEGER(VECTOR_ELT(values, 2))[0];
     params.cost.alpha_pos = REAL(VECTOR_ELT(values, 3))[0];
     params.cost.beta_struct = REAL(VECTOR_ELT(values, 4))[0];
+    params.force_first_split = LOGICAL(VECTOR_ELT(values, 5))[0];
     return params;
 }
 

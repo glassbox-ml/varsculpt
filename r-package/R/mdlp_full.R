@@ -11,7 +11,8 @@
 #' @param params Lista opcional con parámetros del algoritmo. Puede contener
 #'   cualquier subconjunto de: \code{minobs} (defecto 10), \code{monotonicity}
 #'   ("None","Local","Global","LocalAndGlobal" o 0..3), \code{mono_dir} (-1,0,1),
-#'   \code{alpha_pos} (defecto 1), \code{beta_struct} (defecto 1).
+#'   \code{alpha_pos} (defecto 1), \code{beta_struct} (defecto 1) y
+#'   \code{force_first_split} (defecto \code{FALSE}).
 #' @param value Umbral opcional para binarizar \code{y} si no es 0/1 (solo si \code{sorted=FALSE}).
 #' @param percentile Percentil para el umbral si \code{value} es \code{NULL} (solo si \code{sorted=FALSE}).
 #' @param preprocess_engine Motor de preparación cuando \code{sorted=FALSE}:
@@ -45,11 +46,13 @@ mdlp_full <- function(x, y, sorted = FALSE, params = list(), value = NULL,
     preprocess_engine <- match.arg(preprocess_engine)
     representative <- match.arg(representative)
     use_raw_native <- !sorted && preprocess_engine == "cpp"
+    target_was_binary <- TRUE
     if (!use_raw_native) {
         original_x <- as.numeric(x)
         original_y <- .mdlp_native_target(y)
         finite_y <- original_y[!is.na(original_y)]
-        if (length(finite_y) && !all(finite_y %in% c(0, 1))) {
+        target_was_binary <- !length(finite_y) || all(finite_y %in% c(0, 1))
+        if (!target_was_binary) {
             threshold <- if (is.null(value))
                 stats::quantile(finite_y, percentile / 100, na.rm = TRUE) else value
             original_y <- ifelse(is.na(original_y), NA_real_,
@@ -79,7 +82,8 @@ mdlp_full <- function(x, y, sorted = FALSE, params = list(), value = NULL,
         monotonicity = "None",
         mono_dir = 0L,
         alpha_pos = 1,
-        beta_struct = 1
+        beta_struct = 1,
+        force_first_split = FALSE
     )
     params <- modifyList(defaults, params, keep.null = TRUE)
 
@@ -108,13 +112,18 @@ mdlp_full <- function(x, y, sorted = FALSE, params = list(), value = NULL,
     beta_struct <- as.numeric(params$beta_struct)[1]
     if (is.na(alpha_pos) || is.na(beta_struct))
         stop("alpha_pos y beta_struct deben ser numericos")
+    force_first_split <- params$force_first_split
+    if (!is.logical(force_first_split) || length(force_first_split) != 1L ||
+        is.na(force_first_split))
+        stop("force_first_split debe ser un booleano")
 
     params_c <- list(
         minobs,
         monotonicity,
         mono_dir,
         alpha_pos,
-        beta_struct
+        beta_struct,
+        force_first_split
     )
 
     res <- if (use_raw_native) {
@@ -158,7 +167,10 @@ mdlp_full <- function(x, y, sorted = FALSE, params = list(), value = NULL,
     summary_df$total <- summary_df$count
 
     out <- list(mdlp = md_df, summary = summary_df)
-    if (use_raw_native) attr(out, "metadata") <- res[[3]]
+    metadata <- if (use_raw_native) res[[3]] else
+        list(target_was_binary = target_was_binary)
+    metadata$force_first_split <- force_first_split
+    attr(out, "metadata") <- metadata
     class(out) <- "mdlp_full"
     out
 }

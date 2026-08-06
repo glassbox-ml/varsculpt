@@ -328,7 +328,9 @@ def binning(x, y=None, method="mdlp", params=None, value=None, percentile=50):
         cuts from ``x`` only.
     params : mapping or None, default=None
         Method options. ``mdlp`` accepts ``minobs``, ``monotonicity``,
-        ``mono_dir``, ``alpha_pos``, ``beta_struct`` and ``representative``.
+        ``mono_dir``, ``alpha_pos``, ``beta_struct``, ``force_first_split``
+        and ``representative``. If enabled, ``force_first_split`` keeps the
+        valid root candidate when no cut passes the MDLP stopping criterion.
         ``quantile`` accepts ``n_bins``. ``custom`` requires ``splits``.
         ``equal_width`` accepts ``n_bins`` and ``range`` (``"full"``,
         ``"quantile"`` or ``"iqr"``); quantile ranges also accept
