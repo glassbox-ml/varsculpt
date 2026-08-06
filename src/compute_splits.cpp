@@ -43,6 +43,11 @@ std::vector<BestSplit> compute_splits(
         }
     }
 
+    if (params.force_first_split && evaluated.size() == 1 &&
+        evaluated.front().has_candidate && !evaluated.front().found) {
+        evaluated.front().found = true;
+    }
+
     return evaluated;
 }
 

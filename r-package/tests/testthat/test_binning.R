@@ -48,6 +48,40 @@ test_that("custom and MDLP dispatch return the general class", {
   expect_false("p1" %in% names(summary(mdlp_result)))
 })
 
+test_that("force_first_split accepts only a valid rejected root candidate", {
+  x <- as.numeric(1:20)
+  y <- rep(c(0L, 1L), 10)
+  normal <- binning(x, y, "mdlp", list(minobs = 0L))
+  forced <- binning(
+    x, y, "mdlp", list(minobs = 0L, force_first_split = TRUE)
+  )
+
+  expect_length(normal$splits, 0L)
+  expect_false(normal$metadata$force_first_split)
+  expect_equal(forced$splits, 1.5)
+  expect_identical(forced$strategy$found, TRUE)
+  expect_true(forced$metadata$force_first_split)
+  expect_equal(nrow(summary(forced)), 2L)
+
+  forced_radix <- binning(
+    x, y, "mdlp", list(minobs = 0L, force_first_split = TRUE),
+    preprocess_engine = "radix"
+  )
+  expect_equal(forced_radix$splits, forced$splits)
+  expect_equal(forced_radix$metadata$target_type, "binary")
+  expect_true(forced_radix$metadata$force_first_split)
+
+  no_candidate <- binning(
+    as.numeric(1:4), c(0L, 1L, 0L, 1L), "mdlp",
+    list(minobs = 10L, force_first_split = TRUE)
+  )
+  expect_length(no_candidate$splits, 0L)
+  expect_error(
+    mdlp(x, y, params = list(force_first_split = 1)),
+    "force_first_split"
+  )
+})
+
 test_that("continuous targets receive native descriptive statistics", {
   x <- c(0, 1, 2, 3)
   y <- c(10, 20, 30, 40)

@@ -187,6 +187,7 @@ BestSplit evaluate_segment(const std::vector<Boundary>& B,
     // =========================================================
     if (best_ent_ind < std::numeric_limits<double>::infinity())
     {
+        best.has_candidate = true;
         best.gain        = best_gain;
         best.cost        = best_cost;
         best.cost_pos    = best_cost_pos;

@@ -35,6 +35,7 @@ def _normalize_params(params):
         mono_dir=0,
         alpha_pos=1.0,
         beta_struct=1.0,
+        force_first_split=False,
     )
     cfg = {**defaults, **params}
 
@@ -56,7 +57,13 @@ def _normalize_params(params):
 
     alpha_pos = float(cfg["alpha_pos"])
     beta_struct = float(cfg["beta_struct"])
-    return minobs, monotonicity, mono_dir, alpha_pos, beta_struct
+    force_first_split = cfg["force_first_split"]
+    if not isinstance(force_first_split, (bool, np.bool_)):
+        raise TypeError("force_first_split debe ser booleano")
+    return (
+        minobs, monotonicity, mono_dir, alpha_pos, beta_struct,
+        bool(force_first_split),
+    )
 
 
 def _extract_B(B):
@@ -94,7 +101,9 @@ def evaluate_segment(B, L, R, params=None):
     params : mapping or None
         Optional ``minobs`` (10), ``monotonicity`` (``"None"``, ``"Local"``,
         ``"Global"`` or ``"LocalAndGlobal"``), ``mono_dir`` (-1, 0 or 1),
-        ``alpha_pos`` (1) and ``beta_struct`` (1).
+        ``alpha_pos`` (1), ``beta_struct`` (1) and ``force_first_split``
+        (false). The last option is used by complete MDLP fits, not by this
+        single-segment diagnostic.
 
     Returns
     -------
@@ -103,7 +112,7 @@ def evaluate_segment(B, L, R, params=None):
         and selected boundary ``idx``. This is an advanced diagnostic API.
     """
     pto_corte, c0, c1 = _extract_B(B)
-    minobs, monotonicity, mono_dir, alpha_pos, beta_struct = _normalize_params(params)
+    minobs, monotonicity, mono_dir, alpha_pos, beta_struct, _ = _normalize_params(params)
     res = _evaluate_segment_native(pto_corte, c0, c1, int(L), int(R), minobs, monotonicity, mono_dir, alpha_pos, beta_struct)
     return dict(
         found=bool(res["found"]),
@@ -147,8 +156,12 @@ def mdlp(x, y, sorted=False, params=None, value=None, percentile=50):
         x_arr, y_arr = _native_input_arrays(x, y)
         native = _mdlp_raw_native
 
-    minobs, monotonicity, mono_dir, alpha_pos, beta_struct = _normalize_params(params)
-    native_args = (x_arr, y_arr, minobs, monotonicity, mono_dir, alpha_pos, beta_struct)
+    config = _normalize_params(params)
+    minobs, monotonicity, mono_dir, alpha_pos, beta_struct, force_first_split = config
+    native_args = (
+        x_arr, y_arr, minobs, monotonicity, mono_dir, alpha_pos, beta_struct,
+        force_first_split,
+    )
     res = native(*native_args) if sorted else native(
         *native_args, value, float(percentile)
     )
@@ -181,8 +194,9 @@ def mdlp_full(x, y, sorted=False, params=None, value=None, percentile=50,
         Declare that inputs are already finite, binary and ordered. The raw
         default is safer and retains missing metadata.
     params : mapping or None
-        ``minobs`` (10), ``monotonicity``, ``mono_dir``, ``alpha_pos`` and
-        ``beta_struct``.
+        ``minobs`` (10), ``monotonicity``, ``mono_dir``, ``alpha_pos``,
+        ``beta_struct`` and ``force_first_split`` (false). When enabled and
+        no cut passes MDLP, the valid root candidate becomes the only split.
     value : float or None
         Explicit threshold for a non-binary target.
     percentile : float, default=50
@@ -218,8 +232,12 @@ def mdlp_full(x, y, sorted=False, params=None, value=None, percentile=50,
         x_arr, y_arr = _native_input_arrays(x, y)
         native = _mdlp_full_raw_native
 
-    minobs, monotonicity, mono_dir, alpha_pos, beta_struct = _normalize_params(params)
-    native_args = (x_arr, y_arr, minobs, monotonicity, mono_dir, alpha_pos, beta_struct)
+    config = _normalize_params(params)
+    minobs, monotonicity, mono_dir, alpha_pos, beta_struct, force_first_split = config
+    native_args = (
+        x_arr, y_arr, minobs, monotonicity, mono_dir, alpha_pos, beta_struct,
+        force_first_split,
+    )
     res = native(*native_args) if sorted else native(
         *native_args, value, float(percentile), str(representative).lower()
     )
@@ -263,6 +281,7 @@ def mdlp_full(x, y, sorted=False, params=None, value=None, percentile=50,
         "mdlp", accepted_splits, mdlp_df, common_summary,
         {
             "n_bins": len(common_summary), "has_target": True,
+            "force_first_split": force_first_split,
             **({} if sorted else dict(res["metadata"])),
         },
     )

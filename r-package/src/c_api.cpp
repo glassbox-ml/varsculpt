@@ -56,6 +56,7 @@ extern "C" SEXP varsculpt_mdlp(
         INTEGER(VECTOR_ELT(params_list, 2))[0];
     params.cost.alpha_pos   = REAL(VECTOR_ELT(params_list, 3))[0];
     params.cost.beta_struct = REAL(VECTOR_ELT(params_list, 4))[0];
+    params.force_first_split = LOGICAL(VECTOR_ELT(params_list, 5))[0];
 
     std::vector<varsculpt::BestSplit> evals = varsculpt::mdlp(view, params);
     const R_xlen_t m = static_cast<R_xlen_t>(evals.size());
@@ -138,6 +139,7 @@ extern "C" SEXP varsculpt_mdlp_full(
         INTEGER(VECTOR_ELT(params_list, 2))[0];
     params.cost.alpha_pos   = REAL(VECTOR_ELT(params_list, 3))[0];
     params.cost.beta_struct = REAL(VECTOR_ELT(params_list, 4))[0];
+    params.force_first_split = LOGICAL(VECTOR_ELT(params_list, 5))[0];
 
     varsculpt::MdlpFullResult res = varsculpt::mdlp_full(view, params);
 

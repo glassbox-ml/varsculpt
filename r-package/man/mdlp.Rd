@@ -24,7 +24,8 @@ mdlp(
 \item{params}{Lista opcional con parámetros del algoritmo. Puede contener
 cualquier subconjunto de: `minobs` (defecto 10), `monotonicity`
 ("None","Local","Global","LocalAndGlobal" o 0..3), `mono_dir` (-1,0,1),
-`alpha_pos` (defecto 1), `beta_struct` (defecto 1).}
+`alpha_pos` (defecto 1), `beta_struct` (defecto 1) y
+`force_first_split` (defecto `FALSE`).}
 
 \item{value}{Umbral opcional para binarizar `y` si no es 0/1 (solo si `sorted=FALSE`).}
 

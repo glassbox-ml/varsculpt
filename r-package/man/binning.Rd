@@ -23,8 +23,11 @@ binning(
 `"custom"`.}
 
 \item{params}{Named list of method parameters. `mdlp` accepts `minobs`,
-`monotonicity`, `mono_dir`, `alpha_pos`, `beta_struct` and
+`monotonicity`, `mono_dir`, `alpha_pos`, `beta_struct`,
+`force_first_split` and
 `representative` (`"median"` or `"mean"`). `quantile` accepts `n_bins`.
+If enabled, `force_first_split` retains the valid root candidate as the
+only cut when none passes the MDLP stopping criterion.
 `custom` requires `splits`. `equal_width` accepts `n_bins` and `range`
 (`"full"`, `"quantile"` or `"iqr"`); quantile range accepts
 `lower_quantile`/`upper_quantile`, and IQR range accepts `k`.}

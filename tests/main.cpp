@@ -59,6 +59,42 @@ int main() {
         assert(b.size() == 3);
     }
 
+    // The algorithm runs normally and only its single rejected root candidate
+    // is accepted afterwards when explicitly requested.
+    {
+        std::vector<double> x;
+        std::vector<std::int32_t> y;
+        for (int i = 1; i <= 20; ++i) {
+            x.push_back(static_cast<double>(i));
+            y.push_back(static_cast<std::int32_t>((i + 1) % 2));
+        }
+        const varsculpt::SortedView view{x.data(), y.data(), x.size()};
+        varsculpt::VarSculptParams normal;
+        const auto rejected = varsculpt::mdlp(view, normal);
+        assert(rejected.size() == 1 && rejected[0].has_candidate);
+        assert(!rejected[0].found);
+
+        varsculpt::VarSculptParams forced;
+        forced.force_first_split = true;
+        const auto accepted = varsculpt::mdlp(view, forced);
+        assert(accepted.size() == 1);
+        assert(accepted[0].found);
+        assert(accepted[0].pto == rejected[0].pto);
+    }
+
+    // Forcing cannot manufacture a split when minobs leaves no valid candidate.
+    {
+        const std::vector<double> x{1.0, 2.0, 3.0, 4.0};
+        const std::vector<std::int32_t> y{0, 1, 0, 1};
+        const varsculpt::SortedView view{x.data(), y.data(), x.size()};
+        varsculpt::VarSculptParams params;
+        params.minobs = 10;
+        params.force_first_split = true;
+        const auto result = varsculpt::mdlp(view, params);
+        assert(result.size() == 1);
+        assert(!result[0].has_candidate && !result[0].found);
+    }
+
     {
         const std::vector<double> reference{0.0, 1.0, 2.0, 3.0};
         const std::vector<double> current{0.0, 0.0, 2.0, 3.0};
