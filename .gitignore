@@ -8,11 +8,7 @@ __pycache__/
 *.pyo
 
 # Virtual environments
-varsculpt_env/
-varsculpt_core_env/
-# Legacy local environments are ignored while existing worktrees migrate.
-asvc_env/
-Asvccore_env/
+*_env/
 venv/
 .venv/
 
@@ -90,6 +86,4 @@ R_viejo/
 
 ########################################
 # Paquete R viejo
-tools/VarSculpt_3.0.8.tar.gz
-# Historical reference archive; it is not part of the VarSculpt distribution.
-tools/Asvc_3.0.8.tar.gz
+tools/*.tar.gz

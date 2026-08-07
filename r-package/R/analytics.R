@@ -129,7 +129,8 @@ plot.distribution_comparison <- function(x, kind = "density", ...) {
     } else if (kind == "cumulative") {
         # The empirical cumulative distribution is constant within a bin and
         # jumps at its boundary. Missing remains visible in the summary and
-        # density plot, but—as in the original Asvc plot—is not a numeric step.
+        # density plot, but—under the legacy display convention—is not a
+        # numeric step.
         keep <- labels != "Missing"
         table <- table[keep, , drop = FALSE]
         labels <- labels[keep]
