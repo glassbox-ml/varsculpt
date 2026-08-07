@@ -70,8 +70,8 @@ class DistributionComparison:
                      width, label="Current", color=colours["Current"])
         elif kind == "cumulative":
             # A cumulative distribution is constant inside each fitted bin and
-            # changes only at a boundary. Match the original Asvc display with
-            # horizontal segments instead of interpolating diagonal lines.
+            # changes only at a boundary. Match the legacy display convention
+            # with horizontal segments instead of interpolating diagonal lines.
             cumulative = self._summary.loc[labels != "Missing"]
             labels = labels.loc[cumulative.index]
             positions = np.arange(len(cumulative))
