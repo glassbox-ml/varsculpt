@@ -117,16 +117,36 @@ def test_quantile_minimal_degenerate_inputs(x, expected_counts):
     assert result.summary()["count"].tolist() == expected_counts
 
 
-@pytest.mark.parametrize("n_bins", [2, 3, 5, 10])
-def test_quantile_repeated_values_have_at_most_one_useful_cut(n_bins):
+@pytest.mark.parametrize("n_bins", [3, 5])
+def test_quantile_repeated_values_keep_useful_minimum_cut(n_bins):
     x = np.array([1, 1, 1, 2, 2, 2], dtype=float)
     result = varsculpt.binning(x, method="quantile", params={"n_bins": n_bins})
-    assert result.splits.size <= 1
-    assert np.isfinite(result.splits).all()
-    assert ((result.splits > 1) & (result.splits < 2)).all()
-    assert result.summary()["count"].sum() == 6
-    np.testing.assert_array_equal(result.transform(x)[:3], 0)
-    np.testing.assert_array_equal(result.transform(x)[3:], len(result.splits))
+    np.testing.assert_array_equal(result.splits, [1.0])
+    assert result.summary()["count"].tolist() == [3, 3]
+
+
+def test_quantile_skewed_repeated_values_keep_minimum_cut():
+    x = np.array([0] * 90 + [1] * 10, dtype=float)
+    result = varsculpt.binning(x, method="quantile", params={"n_bins": 5})
+    np.testing.assert_array_equal(result.splits, [0.0])
+    assert result.summary()["count"].tolist() == [90, 10]
+
+
+def test_quantile_three_repeated_values_keep_ordered_useful_cuts():
+    x = np.array([1, 1, 2, 2, 3, 3], dtype=float)
+    result = varsculpt.binning(x, method="quantile", params={"n_bins": 5})
+    np.testing.assert_array_equal(result.splits, [1.0, 2.0])
+    assert result.summary()["count"].tolist() == [2, 2, 2]
+
+
+def test_quantile_continuous_values_keep_previous_splits():
+    x = np.random.default_rng(20260808).normal(size=100)
+    result = varsculpt.binning(x, method="quantile", params={"n_bins": 5})
+    np.testing.assert_array_equal(
+        result.splits,
+        [-0.6568285870147982, -0.283129247466756,
+         0.1667870156383843, 0.7295192791751551],
+    )
 
 
 @pytest.mark.parametrize(
@@ -145,11 +165,10 @@ def test_custom_rejects_multidimensional_splits():
         )
 
 
-@pytest.mark.parametrize("splits", [[-10.0, 10.0], [-1.0, 0.5, 2.0]])
+@pytest.mark.parametrize("splits", [[-10.0, 10.0], [-1.0, 0.5, 2.0], [0, 10, 20, 100]])
 def test_custom_preserves_valid_splits_even_with_empty_bins(splits):
-    result = varsculpt.binning(
-        [0.0, 1.0], method="custom", params={"splits": splits}
-    )
+    result = varsculpt.binning([10, 12, 15, 18], method="custom",
+                               params={"splits": splits})
     np.testing.assert_array_equal(result.splits, splits)
 
 

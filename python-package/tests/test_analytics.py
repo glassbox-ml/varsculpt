@@ -15,6 +15,18 @@ def test_distribution_comparison_identical_samples():
     assert result.summary()["count_reference"].sum() == len(sample)
 
 
+def test_quantile_comparison_keeps_minimum_cut_for_repeated_values():
+    reference = np.array([0] * 90 + [1] * 10, dtype=float)
+    current = np.array([0] * 50 + [1] * 50, dtype=float)
+    result = varsculpt.compare_distributions(
+        reference, current, method="quantile", params={"n_bins": 5}
+    )
+
+    np.testing.assert_array_equal(result.splits, [0.0])
+    assert result.ks == pytest.approx(0.4)
+    assert result.psi > 0
+
+
 def test_distribution_comparison_finds_complete_separation():
     result = varsculpt.compare_distributions(
         [0, 1, 2], [10, 11, 12], method="custom", params={"splits": [5]}

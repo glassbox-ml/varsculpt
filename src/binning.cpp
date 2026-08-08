@@ -121,7 +121,7 @@ std::vector<double> quantile_splits(const double* x, std::size_t n,
     for (std::size_t i = 1; i < n_bins; ++i) {
         const double split = linear_quantile(
             values, static_cast<double>(i) / static_cast<double>(n_bins));
-        if (std::isfinite(split) && split > values.front() &&
+        if (std::isfinite(split) && split >= values.front() &&
             split < values.back() &&
             (splits.empty() || split > splits.back())) {
             splits.push_back(split);

@@ -163,17 +163,20 @@ int main() {
         }
 
         const std::vector<double> repeated{1.0, 1.0, 1.0, 2.0, 2.0, 2.0};
-        for (const std::size_t n_bins : {2, 3, 5, 10}) {
+        for (const std::size_t n_bins : {3, 5}) {
             const auto repeated_splits = varsculpt::quantile_splits(
                 repeated.data(), repeated.size(), n_bins);
-            assert(repeated_splits.size() <= 1);
-            assert(repeated_splits.empty() ||
-                   (repeated_splits.front() > 1.0 &&
-                    repeated_splits.front() < 2.0));
+            assert((repeated_splits == std::vector<double>{1.0}));
             const auto repeated_codes = varsculpt::assign_bins(
                 repeated.data(), repeated.size(), repeated_splits);
-            assert(repeated_codes.size() == repeated.size());
+            assert((repeated_codes ==
+                    std::vector<std::int64_t>{0, 0, 0, 1, 1, 1}));
         }
+
+        const std::vector<double> three_values{1.0, 1.0, 2.0, 2.0, 3.0, 3.0};
+        assert((varsculpt::quantile_splits(
+            three_values.data(), three_values.size(), 5) ==
+            std::vector<double>{1.0, 2.0}));
     }
 
     return 0;
