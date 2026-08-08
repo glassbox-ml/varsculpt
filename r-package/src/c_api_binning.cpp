@@ -62,25 +62,30 @@ extern "C" SEXP varsculpt_binning_splits(SEXP x, SEXP method_sexp,
                                       SEXP lower_sexp, SEXP upper_sexp,
                                       SEXP k_sexp, SEXP custom_sexp) {
     VARSCULPT_R_BEGIN;
-    if (!Rf_isReal(x)) Rf_error("binning: x debe ser numeric");
-    const std::string method = CHAR(STRING_ELT(method_sexp, 0));
-    const std::size_t n_bins = static_cast<std::size_t>(INTEGER(n_bins_sexp)[0]);
-    std::vector<double> splits;
-    if (method == "equal_width") {
-        splits = varsculpt::equal_width_splits(
-            REAL(x), static_cast<std::size_t>(Rf_xlength(x)), n_bins,
-            width_range(range_sexp), REAL(lower_sexp)[0], REAL(upper_sexp)[0],
-            REAL(k_sexp)[0]);
-    } else if (method == "quantile") {
-        splits = varsculpt::quantile_splits(
-            REAL(x), static_cast<std::size_t>(Rf_xlength(x)), n_bins);
-    } else if (method == "custom") {
-        splits = strict_splits(custom_sexp);
-    } else {
-        Rf_error("binning: method no reconocido");
+    try {
+        if (!Rf_isReal(x)) Rf_error("binning: x debe ser numeric");
+        const std::string method = CHAR(STRING_ELT(method_sexp, 0));
+        const std::size_t n_bins = static_cast<std::size_t>(INTEGER(n_bins_sexp)[0]);
+        std::vector<double> splits;
+        if (method == "equal_width") {
+            splits = varsculpt::equal_width_splits(
+                REAL(x), static_cast<std::size_t>(Rf_xlength(x)), n_bins,
+                width_range(range_sexp), REAL(lower_sexp)[0], REAL(upper_sexp)[0],
+                REAL(k_sexp)[0]);
+        } else if (method == "quantile") {
+            splits = varsculpt::quantile_splits(
+                REAL(x), static_cast<std::size_t>(Rf_xlength(x)), n_bins);
+        } else if (method == "custom") {
+            splits = strict_splits(custom_sexp);
+        } else {
+            Rf_error("binning: method no reconocido");
+        }
+        SEXP result = VARSCULPT_R_PROTECT(numeric_vector(splits));
+        VARSCULPT_R_RETURN(result);
+    } catch (const std::exception& exception) {
+        Rf_error("%s", exception.what());
     }
-    SEXP result = VARSCULPT_R_PROTECT(numeric_vector(splits));
-    VARSCULPT_R_RETURN(result);
+    return R_NilValue;
 }
 
 extern "C" SEXP varsculpt_binning_transform(SEXP x, SEXP splits_sexp) {

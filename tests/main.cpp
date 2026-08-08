@@ -151,6 +151,29 @@ int main() {
             x.data(), x.size(), 2, varsculpt::WidthRange::Quantile,
             0.25, 0.75, 1.5);
         assert(quantile_range.size() == 1 && quantile_range[0] == 1.5);
+
+        const std::vector<double> constant(20, 1.0);
+        assert(varsculpt::quantile_splits(
+            constant.data(), constant.size(), 5).empty());
+        for (const auto range : {varsculpt::WidthRange::Full,
+                                 varsculpt::WidthRange::Quantile,
+                                 varsculpt::WidthRange::Iqr}) {
+            assert(varsculpt::equal_width_splits(
+                constant.data(), constant.size(), 5, range).empty());
+        }
+
+        const std::vector<double> repeated{1.0, 1.0, 1.0, 2.0, 2.0, 2.0};
+        for (const std::size_t n_bins : {2, 3, 5, 10}) {
+            const auto repeated_splits = varsculpt::quantile_splits(
+                repeated.data(), repeated.size(), n_bins);
+            assert(repeated_splits.size() <= 1);
+            assert(repeated_splits.empty() ||
+                   (repeated_splits.front() > 1.0 &&
+                    repeated_splits.front() < 2.0));
+            const auto repeated_codes = varsculpt::assign_bins(
+                repeated.data(), repeated.size(), repeated_splits);
+            assert(repeated_codes.size() == repeated.size());
+        }
     }
 
     return 0;

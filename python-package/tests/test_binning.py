@@ -84,6 +84,81 @@ def test_custom_splits_must_be_strictly_increasing():
         )
 
 
+@pytest.mark.parametrize("method", ["quantile", "equal_width"])
+@pytest.mark.parametrize("width_range", ["full", "iqr", "quantile"])
+def test_constant_values_produce_one_regular_bin(method, width_range):
+    x = np.ones(20)
+    params = {"n_bins": 5}
+    if method == "equal_width":
+        params["range"] = width_range
+
+    result = varsculpt.binning(x, method=method, params=params)
+    summary = result.summary()
+
+    assert result.splits.size == 0
+    assert len(summary) == 1
+    assert summary["count"].sum() == 20
+    assert summary["percentage"].sum() == pytest.approx(1.0)
+    assert (summary["count"] > 0).all()
+    np.testing.assert_array_equal(result.transform(x), np.zeros(20))
+
+
+@pytest.mark.parametrize(
+    ("x", "expected_counts"),
+    [
+        (np.array([1.0, 1.0, 1.0, np.nan]), [3, 1]),
+        (np.array([1.0]), [1]),
+        (np.array([1.0, np.nan]), [1, 1]),
+    ],
+)
+def test_quantile_minimal_degenerate_inputs(x, expected_counts):
+    result = varsculpt.binning(x, method="quantile", params={"n_bins": 5})
+    assert result.splits.size == 0
+    assert result.summary()["count"].tolist() == expected_counts
+
+
+@pytest.mark.parametrize("n_bins", [2, 3, 5, 10])
+def test_quantile_repeated_values_have_at_most_one_useful_cut(n_bins):
+    x = np.array([1, 1, 1, 2, 2, 2], dtype=float)
+    result = varsculpt.binning(x, method="quantile", params={"n_bins": n_bins})
+    assert result.splits.size <= 1
+    assert np.isfinite(result.splits).all()
+    assert ((result.splits > 1) & (result.splits < 2)).all()
+    assert result.summary()["count"].sum() == 6
+    np.testing.assert_array_equal(result.transform(x)[:3], 0)
+    np.testing.assert_array_equal(result.transform(x)[3:], len(result.splits))
+
+
+@pytest.mark.parametrize(
+    "splits",
+    [[1.0, 1.0], [2.0, 1.0], [np.nan], [np.inf], [-np.inf]],
+)
+def test_custom_rejects_invalid_splits(splits):
+    with pytest.raises(ValueError, match="finitos|crecientes"):
+        varsculpt.binning([0.0, 1.0], method="custom", params={"splits": splits})
+
+
+def test_custom_rejects_multidimensional_splits():
+    with pytest.raises(ValueError, match="unidimensionales"):
+        varsculpt.binning(
+            [0.0, 1.0], method="custom", params={"splits": [[0.5], [1.5]]}
+        )
+
+
+@pytest.mark.parametrize("splits", [[-10.0, 10.0], [-1.0, 0.5, 2.0]])
+def test_custom_preserves_valid_splits_even_with_empty_bins(splits):
+    result = varsculpt.binning(
+        [0.0, 1.0], method="custom", params={"splits": splits}
+    )
+    np.testing.assert_array_equal(result.splits, splits)
+
+
+@pytest.mark.parametrize("x", [np.array([]), np.array([np.nan, np.nan])])
+def test_quantile_without_finite_values_keeps_existing_error(x):
+    with pytest.raises(ValueError, match="no contiene valores finitos"):
+        varsculpt.binning(x, method="quantile", params={"n_bins": 5})
+
+
 @pytest.mark.parametrize("method", ["equal_width", "mdlp"])
 def test_continuous_target_summary(method):
     params = {"n_bins": 2} if method == "equal_width" else {"minobs": 1}

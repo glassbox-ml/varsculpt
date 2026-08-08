@@ -38,6 +38,58 @@ test_that("equal width validates range options and custom cuts", {
                        params = list(splits = c(2, 1))), "crecientes")
 })
 
+test_that("constant and repeated values avoid degenerate learned cuts", {
+  for (method in c("quantile", "equal_width")) {
+    ranges <- if (method == "equal_width") c("full", "iqr", "quantile") else "full"
+    for (range in ranges) {
+      result <- binning(rep(1, 20), method = method,
+                        params = list(n_bins = 5L, range = range))
+      expect_length(result$splits, 0L)
+      expect_equal(nrow(summary(result)), 1L)
+      expect_equal(summary(result)$count, 20)
+      expect_equal(sum(summary(result)$percentage), 1)
+      expect_equal(transform(result, rep(1, 20)), rep(0, 20))
+    }
+  }
+
+  x <- c(1, 1, 1, 2, 2, 2)
+  for (n_bins in c(2L, 3L, 5L, 10L)) {
+    result <- binning(x, method = "quantile", params = list(n_bins = n_bins))
+    expect_lte(length(result$splits), 1L)
+    expect_true(all(is.finite(result$splits)))
+    expect_true(all(result$splits > 1 & result$splits < 2))
+    expect_equal(sum(summary(result)$count), 6)
+  }
+})
+
+test_that("minimal degenerate inputs keep safe existing semantics", {
+  constant_missing <- binning(c(1, 1, 1, NA), method = "quantile",
+                              params = list(n_bins = 5L))
+  expect_length(constant_missing$splits, 0L)
+  expect_equal(summary(constant_missing)$count, c(3, 1))
+
+  single_missing <- binning(c(1, NA), method = "quantile",
+                            params = list(n_bins = 5L))
+  expect_length(single_missing$splits, 0L)
+  expect_equal(summary(single_missing)$count, c(1, 1))
+
+  expect_error(binning(numeric(), method = "quantile"), "no contiene valores finitos")
+  expect_error(binning(c(NA_real_, NA_real_), method = "quantile"),
+               "no contiene valores finitos")
+})
+
+test_that("custom cuts are strict but independent of observed bins", {
+  for (splits in list(c(1, 1), c(2, 1), NaN, Inf, -Inf)) {
+    expect_error(binning(c(0, 1), method = "custom",
+                         params = list(splits = splits)),
+                 "finitos|crecientes")
+  }
+  for (splits in list(c(-10, 10), c(-1, 0.5, 2))) {
+    result <- binning(c(0, 1), method = "custom", params = list(splits = splits))
+    expect_equal(result$splits, splits)
+  }
+})
+
 test_that("custom and MDLP dispatch return the general class", {
   custom <- binning(c(0, 1, 2), method = "custom", params = list(splits = 1.5))
   expect_equal(custom$splits, 1.5)
