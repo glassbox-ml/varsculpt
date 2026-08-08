@@ -103,23 +103,31 @@ std::vector<double> equal_width_splits(const double* x, std::size_t n,
     const double width = (upper - lower) / static_cast<double>(n_bins);
     for (std::size_t i = 1; i < n_bins; ++i) {
         const double split = lower + width * static_cast<double>(i);
-        if (splits.empty() || split > splits.back()) splits.push_back(split);
+        if (std::isfinite(split) &&
+            (splits.empty() || split > splits.back())) {
+            splits.push_back(split);
+        }
     }
-    return normalize_splits(splits.data(), splits.size());
+    return splits;
 }
 
 std::vector<double> quantile_splits(const double* x, std::size_t n,
                                     std::size_t n_bins) {
     validate_n_bins(n_bins);
     const auto values = finite_sorted(x, n);
-    if (n_bins == 1) return {};
+    if (n_bins == 1 || values.front() == values.back()) return {};
     std::vector<double> splits;
     splits.reserve(n_bins - 1);
     for (std::size_t i = 1; i < n_bins; ++i) {
-        splits.push_back(linear_quantile(
-            values, static_cast<double>(i) / static_cast<double>(n_bins)));
+        const double split = linear_quantile(
+            values, static_cast<double>(i) / static_cast<double>(n_bins));
+        if (std::isfinite(split) && split > values.front() &&
+            split < values.back() &&
+            (splits.empty() || split > splits.back())) {
+            splits.push_back(split);
+        }
     }
-    return normalize_splits(splits.data(), splits.size());
+    return splits;
 }
 
 std::vector<std::int64_t> assign_bins(const double* x, std::size_t n,

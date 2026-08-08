@@ -38,6 +38,10 @@ std::vector<double> vector_from_array(
 std::vector<double> strict_vector_from_array(
     const py::array_t<double, py::array::c_style | py::array::forcecast>& values) {
     const auto buffer = values.request();
+    if (buffer.ndim != 1) {
+        throw std::invalid_argument(
+            "binning: los puntos de corte deben ser unidimensionales");
+    }
     const auto* pointer = static_cast<const double*>(buffer.ptr);
     if (buffer.size == 0) return {};
     for (py::ssize_t i = 0; i < buffer.size; ++i) {
