@@ -25,6 +25,25 @@ test_that("equal width supports full, quantile and IQR ranges", {
   expect_equal(quantile_range$splits, 1.5)
 })
 
+test_that("equal width full is independent of order and non-finite values", {
+  set.seed(20260809)
+  x <- rnorm(1000)
+  expected <- binning(x, method = "equal_width",
+                      params = list(n_bins = 7L, range = "full"))$splits
+  expect_equal(binning(sort(x), method = "equal_width",
+                       params = list(n_bins = 7L, range = "full"))$splits,
+               expected)
+  expect_equal(binning(sort(x, decreasing = TRUE), method = "equal_width",
+                       params = list(n_bins = 7L, range = "full"))$splits,
+               expected)
+  expect_equal(binning(c(NA, -Inf, x, Inf), method = "equal_width",
+                       params = list(n_bins = 7L, range = "full"))$splits,
+               expected)
+  expect_equal(binning(c(1, 1, 1, 4, 4, 4), method = "equal_width",
+                       params = list(n_bins = 3L, range = "full"))$splits,
+               c(2, 3))
+})
+
 test_that("equal width validates range options and custom cuts", {
   expect_error(binning(0:2, method = "equal_width",
                        params = list(range = "unknown")), "range")

@@ -64,6 +64,46 @@ def test_equal_width_range_strategies_and_iqr_outliers():
     np.testing.assert_allclose(quantile_range.splits, [1.5])
 
 
+def test_equal_width_full_is_independent_of_input_order_and_non_finite_values():
+    random = np.random.default_rng(20260809).normal(size=1_000)
+    expected = varsculpt.binning(
+        random, method="equal_width", params={"n_bins": 7, "range": "full"}
+    ).splits
+
+    for values in (np.sort(random), np.sort(random)[::-1]):
+        result = varsculpt.binning(
+            values, method="equal_width", params={"n_bins": 7, "range": "full"}
+        )
+        np.testing.assert_array_equal(result.splits, expected)
+
+    with_non_finite = np.concatenate(([np.nan, -np.inf], random, [np.inf]))
+    result = varsculpt.binning(
+        with_non_finite, method="equal_width",
+        params={"n_bins": 7, "range": "full"},
+    )
+    np.testing.assert_array_equal(result.splits, expected)
+
+
+def test_equal_width_full_repeated_values_match_finite_extrema():
+    result = varsculpt.binning(
+        [1, 1, 1, 4, 4, 4], method="equal_width",
+        params={"n_bins": 3, "range": "full"},
+    )
+    np.testing.assert_array_equal(result.splits, [2.0, 3.0])
+
+
+def test_equal_width_full_matches_sklearn_uniform_boundaries():
+    preprocessing = pytest.importorskip("sklearn.preprocessing")
+    x = np.random.default_rng(20260809).normal(size=1_000)
+    expected = preprocessing.KBinsDiscretizer(
+        n_bins=7, encode="ordinal", strategy="uniform", subsample=None,
+    ).fit(x.reshape(-1, 1)).bin_edges_[0][1:-1]
+    result = varsculpt.binning(
+        x, method="equal_width", params={"n_bins": 7, "range": "full"}
+    )
+    np.testing.assert_array_equal(result.splits, expected)
+
+
 @pytest.mark.parametrize(
     "params",
     [

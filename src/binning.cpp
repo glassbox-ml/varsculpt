@@ -72,32 +72,50 @@ std::vector<double> equal_width_splits(const double* x, std::size_t n,
                                        double lower_quantile,
                                        double upper_quantile, double iqr_k) {
     validate_n_bins(n_bins);
-    const auto values = finite_sorted(x, n);
-    if (n_bins == 1) return {};
-    double lower = values.front();
-    double upper = values.back();
-    if (range == WidthRange::Quantile) {
-        if (lower_quantile < 0.0 || upper_quantile > 1.0 ||
-            lower_quantile >= upper_quantile) {
-            throw std::invalid_argument(
-                "binning: lower_quantile debe ser menor que upper_quantile");
+    double lower = 0.0;
+    double upper = 0.0;
+    if (range == WidthRange::Full) {
+        bool found_finite = false;
+        for (std::size_t i = 0; i < n; ++i) {
+            if (!std::isfinite(x[i])) continue;
+            if (!found_finite) {
+                lower = upper = x[i];
+                found_finite = true;
+            } else {
+                lower = std::min(lower, x[i]);
+                upper = std::max(upper, x[i]);
+            }
         }
-        lower = linear_quantile(values, lower_quantile);
-        upper = linear_quantile(values, upper_quantile);
-    } else if (range == WidthRange::Iqr) {
-        if (!std::isfinite(iqr_k) || iqr_k < 0.0) {
-            throw std::invalid_argument("binning: k debe ser finito y no negativo");
+        if (!found_finite) {
+            throw std::invalid_argument("binning: x no contiene valores finitos");
         }
-        const double q1 = linear_quantile(values, 0.25);
-        const double q3 = linear_quantile(values, 0.75);
-        const double iqr = q3 - q1;
-        // Match historical VarSculpt: a zero IQR falls back to the full range.
-        if (iqr > 0.0) {
-            lower = std::max(values.front(), q1 - iqr_k * iqr);
-            upper = std::min(values.back(), q3 + iqr_k * iqr);
+    } else {
+        const auto values = finite_sorted(x, n);
+        lower = values.front();
+        upper = values.back();
+        if (range == WidthRange::Quantile) {
+            if (lower_quantile < 0.0 || upper_quantile > 1.0 ||
+                lower_quantile >= upper_quantile) {
+                throw std::invalid_argument(
+                    "binning: lower_quantile debe ser menor que upper_quantile");
+            }
+            lower = linear_quantile(values, lower_quantile);
+            upper = linear_quantile(values, upper_quantile);
+        } else if (range == WidthRange::Iqr) {
+            if (!std::isfinite(iqr_k) || iqr_k < 0.0) {
+                throw std::invalid_argument("binning: k debe ser finito y no negativo");
+            }
+            const double q1 = linear_quantile(values, 0.25);
+            const double q3 = linear_quantile(values, 0.75);
+            const double iqr = q3 - q1;
+            // Match historical VarSculpt: a zero IQR falls back to the full range.
+            if (iqr > 0.0) {
+                lower = std::max(values.front(), q1 - iqr_k * iqr);
+                upper = std::min(values.back(), q3 + iqr_k * iqr);
+            }
         }
     }
-    if (lower == upper) return {};
+    if (n_bins == 1 || lower == upper) return {};
     std::vector<double> splits;
     splits.reserve(n_bins - 1);
     const double width = (upper - lower) / static_cast<double>(n_bins);
