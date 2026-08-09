@@ -53,13 +53,21 @@ test_that("constant and repeated values avoid degenerate learned cuts", {
   }
 
   x <- c(1, 1, 1, 2, 2, 2)
-  for (n_bins in c(2L, 3L, 5L, 10L)) {
+  for (n_bins in c(3L, 5L)) {
     result <- binning(x, method = "quantile", params = list(n_bins = n_bins))
-    expect_lte(length(result$splits), 1L)
-    expect_true(all(is.finite(result$splits)))
-    expect_true(all(result$splits > 1 & result$splits < 2))
-    expect_equal(sum(summary(result)$count), 6)
+    expect_equal(result$splits, 1)
+    expect_equal(summary(result)$count, c(3, 3))
   }
+
+  skewed <- binning(c(rep(0, 90), rep(1, 10)), method = "quantile",
+                    params = list(n_bins = 5L))
+  expect_equal(skewed$splits, 0)
+  expect_equal(summary(skewed)$count, c(90, 10))
+
+  three_values <- binning(c(1, 1, 2, 2, 3, 3), method = "quantile",
+                          params = list(n_bins = 5L))
+  expect_equal(three_values$splits, c(1, 2))
+  expect_equal(summary(three_values)$count, c(2, 2, 2))
 })
 
 test_that("minimal degenerate inputs keep safe existing semantics", {

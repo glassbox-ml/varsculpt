@@ -5,6 +5,17 @@ test_that("distribution comparison is zero for identical samples", {
   expect_equal(result$ks, 0)
 })
 
+test_that("quantile comparison keeps a useful minimum cut", {
+  reference <- c(rep(0, 90), rep(1, 10))
+  current <- c(rep(0, 50), rep(1, 50))
+  result <- compare_distributions(reference, current, method = "quantile",
+                                  params = list(n_bins = 5L))
+
+  expect_equal(result$splits, 0)
+  expect_equal(result$ks, 0.4)
+  expect_gt(result$psi, 0)
+})
+
 test_that("distribution comparison finds complete separation", {
   result <- compare_distributions(c(0, 1, 2), c(10, 11, 12),
                                   method = "custom", params = list(splits = 5))

@@ -31,8 +31,9 @@ Previously, the constant example learned `[1.0]`, producing an empty second
 regular bin. It now learns no cuts, produces one regular bin with count 20 and
 percentage 1, and transforms every finite observation to code 0.
 
-Repeated quantiles are now deduplicated as they are generated. Cuts equal to
-the observed finite minimum or maximum are not retained. Valid custom cuts,
+Repeated quantiles are now deduplicated as they are generated. A cut equal to
+the finite minimum is retained when larger values exist because intervals are
+right-closed; a cut equal to the maximum remains excluded. Valid custom cuts,
 including cuts outside the observed range and cuts that create empty training
 bins, are preserved exactly.
 
