@@ -128,6 +128,17 @@ int main() {
         std::vector<std::int32_t> y{0, 0, 1, 1};
         const auto splits = varsculpt::equal_width_splits(x.data(), x.size(), 2);
         assert(splits.size() == 1 && splits[0] == 1.5);
+        const std::vector<double> reversed{x.rbegin(), x.rend()};
+        assert(varsculpt::equal_width_splits(
+            reversed.data(), reversed.size(), 2) == splits);
+        const std::vector<double> missing_and_non_finite{
+            NAN, INFINITY, 0.0, 3.0, -INFINITY};
+        assert(varsculpt::equal_width_splits(
+            missing_and_non_finite.data(), missing_and_non_finite.size(), 2) ==
+            splits);
+        const std::vector<double> repeated_width{0.0, 0.0, 3.0, 3.0};
+        assert(varsculpt::equal_width_splits(
+            repeated_width.data(), repeated_width.size(), 2) == splits);
         const auto codes = varsculpt::assign_bins(x.data(), x.size(), splits);
         assert((codes == std::vector<std::int64_t>{0, 0, 1, 1}));
         const auto summary = varsculpt::summarize_binary(

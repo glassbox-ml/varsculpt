@@ -7,6 +7,8 @@ ignored by Git.
 
 ## Maintained suites
 
+- `python/equal_width_full_splits.py`: native cut generation for the
+  equal-width/full fast path across random, ordered and reversed inputs.
 - `python/mdlp_full_python_vs_r.py`: equivalent end-to-end Python and R calls.
 - `r/preprocess_radix_vs_cpp.R`: R radix preparation against the C++ engine.
 - `r/mdlp_full_radix_vs_cpp.R`: complete preparation, MDLP and summary timing.
@@ -26,6 +28,8 @@ R CMD INSTALL dist/varsculpt_*.tar.gz
 Examples:
 
 ```bash
+python benchmarks/python/equal_width_full_splits.py
+
 python benchmarks/python/mdlp_full_python_vs_r.py \
   --sizes 1000 10000 100000 --repeats 3 \
   --csv benchmark-results/python_vs_r.csv
